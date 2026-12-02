@@ -20,6 +20,7 @@ from . import tele_route
 from . import power_route
 from .character import Character
 from .dive_logic import DiveLogic
+from .food_trip import FoodTrip
 from .kni_steed import SteedKeeper
 from .exceptions import AgentPanic
 from .glyph import Hunger, G, MON
@@ -286,6 +287,7 @@ class GlobalLogic:
         self.mines_not_found = False
 
         self.dive = DiveLogic(agent)
+        self.food_trip = FoodTrip(self.dive)
         self.landing = castle_landing.LandingGuard(self.dive)   # jf_config.LANDING_GUARD (valley-exit)
         self.mino = mino_guard.MinoGuard(self.dive)   # jf_config.MINO_GUARD (minotaur lane)
         self.known = known_items.KnownItemsGuard(self.dive, self.mino)   # jf_config.KNOWN_ITEMS (dive-audit)
@@ -977,6 +979,7 @@ class GlobalLogic:
                 self.dive.hunt_strategy(),
                 self.dive.ditch_pet_strategy(),
                 # a tour-mode pick trip looks for the Mines branch itself (dive_logic.FAST_BRANCH)
+                self.food_trip.forage(),
                 self.dive.trip_branch_strategy(),
             ])
             .preempt(self.agent, [
